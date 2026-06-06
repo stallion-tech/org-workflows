@@ -1,0 +1,36 @@
+# .github/workflows/validate-merge-source.yml
+name: Validate merge source
+on:
+  pull_request:
+    branches: [main, alpha]
+jobs:
+  check-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce allowed source branches
+        run: |
+          BASE="${{ github.base_ref }}"   # target branch
+          HEAD="${{ github.head_ref }}"   # source branch
+          echo "PR: $HEAD -> $BASE"
+
+          case "$BASE" in
+            main)
+              if [[ "$HEAD" =~ ^r/release\..* || "$HEAD" == "alpha" ]]; then
+                echo "OK: $HEAD is allowed into main"
+              else
+                echo "::error::PRs into main must come from r/release.* or alpha (got '$HEAD')"
+                exit 1
+              fi
+              ;;
+            alpha)
+              if [[ "$HEAD" =~ ^r/release\..* ]]; then
+                echo "OK: $HEAD is allowed into alpha"
+              else
+                echo "::error::PRs into alpha must come from r/release.* (got '$HEAD')"
+                exit 1
+              fi
+              ;;
+            *)
+              echo "No source restriction configured for $BASE"
+              ;;
+          esac
