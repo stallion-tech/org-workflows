@@ -1,7 +1,6 @@
 name: Validate merge source
 on:
   pull_request:
-    branches: [main, alpha, integration]
   workflow_dispatch:
 jobs:
   check-source:
@@ -21,11 +20,11 @@ jobs:
                 exit 1
               fi
               ;;
-            alpha)
+            alpha|integration)
               if [[ "$HEAD" =~ ^r/release\..* ]]; then
-                echo "OK: $HEAD is allowed into alpha"
+                echo "OK: $HEAD is allowed into $BASE"
               else
-                echo "::error::PRs into alpha must come from r/release.* (got '$HEAD')"
+                echo "::error::PRs into $BASE must come from r/release.* (got '$HEAD')"
                 exit 1
               fi
               ;;
