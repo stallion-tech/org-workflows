@@ -1,4 +1,4 @@
-name: Validate merge source
+name: Validate merge source OSS
 on:
   pull_request:
   workflow_dispatch:

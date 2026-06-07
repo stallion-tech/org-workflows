@@ -1,0 +1,26 @@
+name: Validate merge source
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  check-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce allowed source branches
+        run: |
+          BASE="${{ github.base_ref }}"   # target branch
+          HEAD="${{ github.head_ref }}"   # source branch
+          echo "PR: $HEAD -> $BASE"
+          case "$BASE" in
+            main|integration)
+              if [[ "$HEAD" =~ ^r/release\..* ]]; then
+                echo "OK: $HEAD is allowed into $BASE"
+              else
+                echo "::error::PRs into $BASE must come from r/release.* (got '$HEAD')"
+                exit 1
+              fi
+              ;;
+            *)
+              echo "No source restriction configured for $BASE"
+              ;;
+          esac
