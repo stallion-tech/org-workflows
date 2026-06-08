@@ -1,6 +1,9 @@
 name: Validate merge source
 on:
   pull_request:
+    branches:
+      - main
+      - integration
   workflow_dispatch:
 jobs:
   check-source:
